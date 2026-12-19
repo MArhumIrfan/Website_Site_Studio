@@ -233,6 +233,25 @@ html{scroll-behavior:smooth}
 .grate{margin:14px 0 4px;font-size:15px}.grate a{color:var(--ac)}
 .wa{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:90;transition:transform .2s}.wa:hover{transform:scale(1.08)}
 
+.mtabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 4px}.mt{border:1px solid var(--ln);background:transparent;color:var(--tx);padding:8px 16px;border-radius:99px;font:600 13px var(--fontBody);cursor:pointer;transition:background .2s,color .2s}.mt.on,.mt:hover{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:26px}
+.dish{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),translate .25s,box-shadow .25s,border-color .25s}
+.dish:hover,.dish:focus-visible{translate:0 -6px;box-shadow:0 18px 40px -14px rgba(0,0,0,.45);border-color:var(--ac);outline:none}
+body:not(.noalt) .section.alt .dish{background:var(--bg)}
+.dpic{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--bg)}.dpic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.dish:hover .dpic img{transform:scale(1.07)}
+.ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 30%,var(--bg)),var(--bg))}
+.dtag{position:absolute;top:12px;left:12px;background:var(--ac);color:var(--onac)}
+.dbody{padding:16px 18px 18px}.dtop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.dbody h4{margin:0;font-size:18px}.dbody p{margin:8px 0 0;font-size:14px;line-height:1.55;color:color-mix(in srgb,var(--tx) 70%,transparent)}
+.dmore{display:inline-block;margin-top:12px;color:var(--ac);font-weight:600;font-size:13px}
+.menu-item.clk{cursor:pointer}.menu-item.clk:hover h4{color:var(--ac)}
+.dm{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s}.dm.open{opacity:1;pointer-events:auto}
+.dm-box{position:relative;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:calc(var(--r) + 6px);width:min(920px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;transform:scale(.96);transition:transform .3s cubic-bezier(.2,.7,.2,1)}.dm.open .dm-box{transform:none}
+.dm-pic{position:relative;min-height:340px;background:var(--card)}.dm-pic img,.ph.big{width:100%;height:100%;min-height:340px;object-fit:cover;display:flex}.ph.big{font-size:120px}
+.dm-info{padding:30px 28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}.dm-info h3{margin:0;font-size:26px;font-family:var(--fontHead)}.dm-info p{margin:0;line-height:1.65;color:color-mix(in srgb,var(--tx) 75%,transparent)}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}.dchips span{border:1px solid var(--ln);background:var(--card);padding:5px 11px;border-radius:99px;font-size:12.5px}
+.dm-more{border-top:1px solid var(--ln);padding-top:12px;width:100%}.dm-more[hidden]{display:none}.dm-more h5{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ac)}
+.dm-x,.dm-n{position:absolute;z-index:2;border:0;border-radius:50%;width:40px;height:40px;background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer}.dm-x{top:12px;right:12px}.dm-n{top:calc(50% - 20px)}.dm-n.prev{left:12px}.dm-n.next{right:12px}
+@media(max-width:768px){.dm-box{grid-template-columns:1fr}.dm-pic,.dm-pic img,.ph.big{min-height:220px;max-height:38vh}}
 .rv{opacity:0;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 .rv.slide{transform:translateY(28px)}.rv.zoom{transform:scale(.94)}.rv.in{opacity:1;transform:none}
 body.hv-lift .card,body.hv-lift .review-card,body.hv-glow .card,body.hv-glow .review-card{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),translate .25s,box-shadow .25s}
@@ -329,14 +348,52 @@ function about(){
     '<p class="lead">'+H(a.p1)+'</p>'+(a.p2?'<p class="lead" style="margin-top:14px">'+H(a.p2)+'</p>':'')+
     '</div></section>';
 }
+function dishOk(it){return it.img||it.more||it.ingredients||it.allergens||it.calories||it.diet||it.time||it.spice}
+function dish(it,i){
+  var pic=it.img?'<img src="'+H(it.img)+'" alt="'+H(it.name)+'" loading="lazy">':'<div class="ph">'+H(it.emoji||'🍽️')+'</div>';
+  return '<div class="dish" role="button" tabindex="0" data-mi="'+i+'" data-cat="'+H(it.category||'')+'"><div class="dpic">'+pic+(it.tag?'<span class="tag dtag">'+H(it.tag)+'</span>':'')+'</div><div class="dbody"><div class="dtop"><h4>'+H(it.name)+'</h4><span class="price">'+H(it.price)+'</span></div><p>'+H(it.desc)+'</p><span class="dmore">View details →</span></div></div>';
+}
 function menu(){
   if(!S.menu||!S.menu.on||!S.menu.items||!S.menu.items.length)return '';
-  var m=S.menu;
-  return '<section class="section" id="menu"><div class="container"><span class="badge">'+(m.subtitle||'Offerings')+'</span><h2>'+H(m.title)+'</h2>'+
-    '<div class="grid" style="grid-template-columns:1fr;max-width:780px">'+
-    m.items.map(function(it){return '<div class="menu-item"><div><h4>'+H(it.name)+(it.tag?' <span class="tag">'+H(it.tag)+'</span>':'')+'</h4><p>'+H(it.desc)+'</p></div><span class="price">'+H(it.price)+'</span></div>'}).join('')+
-    '</div></div></section>';
+  var m=S.menu, items=m.items, cats=[];
+  items.forEach(function(it){if(it.category&&cats.indexOf(it.category)<0)cats.push(it.category)});
+  var tabs=cats.length>1?'<div class="mtabs"><button class="mt on" data-cat="">All</button>'+cats.map(function(c){return '<button class="mt" data-cat="'+H(c)+'">'+H(c)+'</button>'}).join('')+'</div>':'';
+  var body=(m.layout==='cards')?'<div class="dishes">'+items.map(dish).join('')+'</div>':
+    '<div class="grid" style="grid-template-columns:1fr;max-width:780px">'+items.map(function(it,i){var c=dishOk(it);return '<div class="menu-item'+(c?' clk':'')+'" data-cat="'+H(it.category||'')+'"'+(c?' role="button" tabindex="0" data-mi="'+i+'"':'')+'><div><h4>'+H(it.name)+(it.tag?' <span class="tag">'+H(it.tag)+'</span>':'')+'</h4><p>'+H(it.desc)+'</p></div><span class="price">'+H(it.price)+'</span></div>'}).join('')+'</div>';
+  return '<section class="section" id="menu"><div class="container"><span class="badge">'+(m.subtitle||'Offerings')+'</span><h2>'+H(m.title)+'</h2>'+tabs+body+'</div></section>';
 }
+function openDish(i){
+  var it=(S.menu&&S.menu.items||[])[i];if(!it)return;var I=S.integrations||{},chips=[];
+  if(it.calories)chips.push('🔥 '+it.calories);if(it.time)chips.push('⏱ '+it.time);if(it.spice)chips.push('🌶 '+it.spice);
+  String(it.diet||'').split(',').forEach(function(x){x=x.trim();if(x)chips.push('🌿 '+x)});
+  var rows=[['Ingredients',it.ingredients],['Allergens',it.allergens]].filter(function(r){return r[1]});
+  var more=(it.more||rows.length)?'<button class="btn alt dm-tog" aria-expanded="false">More details ▾</button><div class="dm-more" hidden>'+(it.more?'<p>'+H(it.more)+'</p>':'')+rows.map(function(r){return '<h5>'+r[0]+'</h5><p>'+H(r[1])+'</p>'}).join('')+'</div>':'';
+  var wa=I.whatsapp?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+String(I.whatsapp).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent('Hi! I would like to order: '+it.name)+'">Order on WhatsApp</a>':'';
+  var pic=it.img?'<img src="'+H(it.img)+'" alt="'+H(it.name)+'">':'<div class="ph big">'+H(it.emoji||'🍽️')+'</div>';
+  var el=document.getElementById('dishm');
+  if(!el){el=document.createElement('div');el.id='dishm';el.className='dm';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+  el.setAttribute('data-i',i);
+  el.innerHTML='<div class="dm-box"><button class="dm-x" aria-label="Close">×</button><div class="dm-pic">'+pic+'<button class="dm-n prev" aria-label="Previous dish">‹</button><button class="dm-n next" aria-label="Next dish">›</button></div><div class="dm-info"><div class="dtop"><h3>'+H(it.name)+'</h3><span class="price">'+H(it.price)+'</span></div>'+(it.tag?'<span class="tag">'+H(it.tag)+'</span>':'')+'<p>'+H(it.desc)+'</p>'+(chips.length?'<div class="dchips">'+chips.map(function(c){return '<span>'+H(c)+'</span>'}).join('')+'</div>':'')+more+wa+'</div></div>';
+  el.classList.add('open');document.body.style.overflow='hidden';
+}
+function closeDish(){var m=document.getElementById('dishm');if(m)m.classList.remove('open');document.body.style.overflow=''}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t.closest)return;
+  if(typeof editing!=='undefined'&&editing&&t.closest('#app'))return;
+  var m=document.getElementById('dishm'),open=m&&m.classList.contains('open');
+  if(open&&(t===m||t.closest('.dm-x'))){closeDish();return}
+  if(open&&t.closest('.dm-n')){var n=S.menu.items.length,i=+m.getAttribute('data-i');openDish((i+(t.closest('.next')?1:-1)+n)%n);return}
+  if(open&&t.closest('.dm-tog')){var b=t.closest('.dm-tog'),mo=m.querySelector('.dm-more');mo.hidden=!mo.hidden;b.setAttribute('aria-expanded',String(!mo.hidden));b.textContent=mo.hidden?'More details ▾':'Less details ▴';return}
+  var mt=t.closest('.mt');
+  if(mt){var c=mt.getAttribute('data-cat');[].forEach.call(document.querySelectorAll('.mt'),function(x){x.classList.toggle('on',x===mt)});[].forEach.call(document.querySelectorAll('#menu [data-cat]:not(.mt)'),function(x){x.style.display=(!c||x.getAttribute('data-cat')===c)?'':'none'});return}
+  var d=t.closest('[data-mi]');if(d&&!open)openDish(+d.getAttribute('data-mi'));
+});
+document.addEventListener('keydown',function(e){
+  var m=document.getElementById('dishm'),open=m&&m.classList.contains('open');
+  if(open&&e.key==='Escape')closeDish();
+  else if(open&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){var n=S.menu.items.length,i=+m.getAttribute('data-i');openDish((i+(e.key==='ArrowRight'?1:-1)+n)%n)}
+  else if(!open&&(e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('data-mi')!==null&&!(typeof editing!=='undefined'&&editing)){e.preventDefault();openDish(+e.target.getAttribute('data-mi'))}
+});
 function team(){
   if(!S.team||!S.team.on||!S.team.members||!S.team.members.length)return '';
   var t=S.team;
@@ -449,7 +506,7 @@ function renderAll(){
   var mo=T.motion||'slide';
   if(mo!=='none'){
     var io=((!SHOW_EDITOR||_first)&&'IntersectionObserver' in window)?new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){var t2=x.target;t2.classList.add('in');io.unobserve(t2);setTimeout(function(){t2.style.transitionDelay=''},1200)}})},{threshold:.12}):null;
-    [].forEach.call(document.querySelectorAll('.hero-grid > *,.section h2,.section .card,.section .review-card,.section .faq-item,.section .gallery-grid > *,.section .contact-grid'),function(x,i){x.classList.add('rv',mo);x.style.transitionDelay=((i%4)*80)+'ms';if(io)io.observe(x);else x.classList.add('in')});
+    [].forEach.call(document.querySelectorAll('.hero-grid > *,.section h2,.section .card,.section .review-card,.section .dish,.section .faq-item,.section .gallery-grid > *,.section .contact-grid'),function(x,i){x.classList.add('rv',mo);x.style.transitionDelay=((i%4)*80)+'ms';if(io)io.observe(x);else x.classList.add('in')});
   }
   _first=false;
   loadGoogleReviews();ldJson();
@@ -664,6 +721,7 @@ function loadTemplate(text, keepCfg){
   // Normalize every preset's _order
   Object.keys(PRES).forEach(k => normalizeOrder(PRES[k]));
   normalizeOrder(r.C);
+  if(Object.keys(PRES).length){if(!PRES['Fine Dining'])PRES['Fine Dining']=normalizeOrder(makeRestaurant(PRES));enrichZaika(PRES.Restaurant)}
   const keys = Object.keys(PRES);
   $('#preset').innerHTML = '<option value="">Load preset…</option>' + keys.map(k => `<option>${esc(k)}</option>`).join('');
   cfg = keepCfg ? normalizeOrder(keepCfg) : (r.ex ? normalizeOrder(r.ex) : clone(PRES[keys[0]] || r.C));
@@ -855,7 +913,7 @@ function addSection(key){
    ══════════════════════════════════════════════════════════════════ */
 const lab=k=>String(k).replace(/([A-Z])/g,' $1').replace(/_/g,' ');
 const KEYENUM={frame:['plain','rounded','cinema','polaroid','tv','neon','browser'],source:['auto','file','youtube','vimeo'],titlePos:['below','above']};
-const ENUM={'model3d.model':['cafe','pizza','burger','glb'],'theme.mode':['light','dark']};
+const ENUM={'menu.layout':['cards','list'],'model3d.model':['cafe','pizza','burger','glb'],'theme.mode':['light','dark']};
 const pa=p=>esc(JSON.stringify(p));
 
 function summ(v,i){
@@ -984,6 +1042,7 @@ function ensureTheme(c){if(!c)return c;const t=c.theme||(c.theme={}),L=t.mode===
  const ak=L?'cardLight':'cardDark',ok=L?'cardDark':'cardLight';if(t.card)t[ak]=t.card;else t.card=t[ak]=t[ak]||(L?'#ffffff':'#1d1916');
  if(!t[ok]){if(L){const[h,s,l]=toHsl(t.darkBg);t[ok]=fromHsl(h,Math.min(s,30),Math.min(l+5,30))}else t[ok]='#ffffff'}
  [['radius',14],['spacing','comfortable'],['buttonStyle','solid'],['altSections',true],['modeToggle',false],['motion','slide'],['hover','lift'],['glassNav',true],['gradient',false],['progress',false]].forEach(([k,v])=>{if(t[k]===undefined)t[k]=v});
+ if(c.menu&&Array.isArray(c.menu.items)){if(c.menu.layout===undefined)c.menu.layout=c.menu.items.some(i=>i.img||i.emoji)?'cards':'list';c.menu.items.forEach(i=>['img','emoji','category','more','ingredients','allergens','calories','spice','time','diet'].forEach(k=>{if(i[k]===undefined)i[k]=''}))}
  const I=c.integrations||(c.integrations={});[['showMap',!!(c.location&&c.location.address)],['mapsApiKey',''],['placeId',''],['showGoogleReviews',false],['whatsapp',''],['schema',true]].forEach(([k,v])=>{if(I[k]===undefined)I[k]=v});return c}
 function scheme(n){const t=TH(),h0=toHsl(t.accent)[0],h1=h0+SCH[n];t.darkBg=fromHsl(h0,22,7);t.cardDark=fromHsl(h1,26,12);t.lightBg=fromHsl(h0,35,96);t.cardLight=fromHsl(h1,38,90)}
 function applyPal(p){const t=TH();[t.darkBg,t.cardDark,t.lightBg,t.cardLight,t.accent]=p.slice(1);syncCard()}
@@ -1084,6 +1143,37 @@ $('#newtab').onclick=()=>{if(!cfg)return;window.open(URL.createObjectURL(new Blo
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase(),f=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')||(document.activeElement||{}).isContentEditable;
  if(k==='s'){e.preventDefault();$('#save').click()}else if(k==='e'){e.preventDefault();$('#export').click()}
  else if(!f&&k==='z'){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}else if(!f&&k==='y'){e.preventDefault();$('#redo').click()}});
+
+/* Upgrade the built-in Restaurant preset: photos + details for each dish */
+function enrichZaika(c){if(!c||!c.menu||!c.menu.items||c.menu.items.some(i=>i.more))return;const g=(c.gallery&&c.gallery.images)||[],im=n=>{const x=g.find(y=>y.caption===n);return x?x.img.replace('w=600','w=900'):''};
+ const X={'Dum Pukht Mutton Biryani':['🍛','Mains','Slow-sealed in a clay handi so the aged basmati steams in the juices of the mutton. Breaking the dough seal at the table is half the experience.','Aged basmati, mutton, saffron, fried onions, yoghurt, whole spices','Milk','720 kcal','Medium','45 min','Halal',im('Biryani')],
+  'Shinwari Lamb Karahi':['🍖','Mains','Cooked in a cast-iron karahi over high heat with just tomato, black pepper and green chilli. No cream, no shortcuts.','Lamb, tomato, black pepper, green chilli, ginger, salt','None declared','640 kcal','Hot','30 min','Halal, Gluten-free',im('Karahi')],
+  'Reshmi Malai Boti':['🍢','Starters','Chicken marinated overnight in cream and cardamom, then charred in the tandoor until silky and smoky.','Chicken, cream, cardamom, white pepper, garlic','Milk','410 kcal','Mild','20 min','Halal, Gluten-free',im('Tandoor')],
+  'Zafrani Matka Kheer':['🍮','Desserts','Rice slow-cooked in milk, scented with cardamom and saffron, and set in a clay matka.','Milk, rice, saffron, cardamom, pistachio, sugar','Milk, nuts','360 kcal','','10 min','Vegetarian, Gluten-free','']};
+ c.menu.layout='cards';c.menu.subtitle=c.menu.subtitle||'Tap a dish for details';
+ c.menu.items.forEach(i=>{const x=X[i.name];if(x)Object.assign(i,{emoji:x[0],category:x[1],more:x[2],ingredients:x[3],allergens:x[4],calories:x[5],spice:x[6],time:x[7],diet:x[8],img:x[9]})})}
+/* Restaurant sample preset: photo dish cards, details pop-up, category tabs */
+function makeRestaurant(P){const c=clone(P.Cafe||P[Object.keys(P)[0]]),pl=PALS[3],D=(name,category,price,emoji,desc,more,ingredients,allergens,calories,time,diet,tag,spice)=>({name,desc,price,tag:tag||'',img:'',emoji,category,more,ingredients,allergens,calories,spice:spice||'',time,diet:diet||''});
+ c.brand={name:'Saffron & Salt',tagline:'Wood-fired kitchen. Seasonal plates.',logo:'🍽️'};
+ c.seo=Object.assign(c.seo||{},{description:'Wood-fired kitchen serving seasonal plates, fresh pasta and desserts made in-house.'});
+ c.hero=Object.assign(c.hero,{on:true,title:'Fire, salt and seasonal produce.',subtitle:'Share plates, wood-fired mains and desserts worth saving room for.',primaryBtn:'View menu',primaryUrl:'#menu',secondaryBtn:'Find us',secondaryUrl:'#contact',heroImg:''});
+ c.about=Object.assign(c.about,{title:'Cooked over open flame',p1:'Everything at Saffron & Salt starts with the fire. We cook with local, seasonal produce and keep the menu short so every plate gets full attention.',p2:'Tap any dish on the menu to see it up close, with ingredients and allergen details.'});
+ c.menu={on:true,title:'Our menu',subtitle:'Tap a dish for details',layout:'cards',items:[
+  D('Burrata & Charred Tomato','Starters','$13','🍅','Creamy burrata, slow-roasted tomatoes, basil oil, grilled sourdough.','Roasted for three hours until jammy, then finished with fresh basil oil and served with grilled sourdough for scooping.','Burrata, tomatoes, basil, olive oil, sourdough, sea salt','Milk, gluten','420 kcal','10 min','Vegetarian','Shareable'),
+  D('Crispy Calamari','Starters','$14','🦑','Lightly dusted, flash-fried, lemon aioli.','Cut fresh each morning and fried to order so it stays tender inside and crisp outside.','Squid, semolina, lemon, garlic aioli, parsley','Molluscs, gluten, egg','480 kcal','12 min'),
+  D('Wood-Fired Margherita','Mains','$16','🍕','San Marzano tomato, fior di latte, basil.','Dough rested for 48 hours and baked at 450°C in the wood oven for a blistered, airy crust.','Flour, San Marzano tomato, fior di latte, basil, olive oil','Gluten, milk','780 kcal','15 min','Vegetarian','Popular'),
+  D('Saffron Risotto','Mains','$19','🍚','Carnaroli rice, saffron, parmesan, brown butter.','Stirred slowly with real saffron threads and finished with brown butter for a deep, golden richness.','Carnaroli rice, saffron, parmesan, butter, shallot, stock','Milk, celery','560 kcal','25 min','Vegetarian, Gluten-free'),
+  D('Harissa Lamb Chops','Mains','$28','🍖','Charred lamb, harissa glaze, minted yoghurt.','Marinated overnight in house-made harissa, grilled over embers and served with cooling minted yoghurt.','Lamb, harissa, garlic, cumin, yoghurt, mint','Milk','690 kcal','20 min','Gluten-free',"Chef's pick",'Medium'),
+  D('Grilled Sea Bass','Mains','$26','🐟','Whole fillet, salsa verde, charred lemon.','Line-caught sea bass grilled skin-side down for crackling skin, brightened with a sharp herb salsa verde.','Sea bass, parsley, capers, anchovy, lemon, olive oil','Fish','430 kcal','18 min','Gluten-free'),
+  D('Chocolate Fondant','Desserts','$10','🍫','Warm dark chocolate, molten centre, vanilla cream.','Baked to order, so please allow 12 minutes. The centre is meant to flow.','Dark chocolate, butter, eggs, sugar, vanilla cream','Milk, egg, gluten','540 kcal','12 min','Vegetarian','Baked to order'),
+  D('Lemon Posset','Desserts','$9','🍋','Silky lemon cream, shortbread crumb.','A set cream made with just three ingredients, served chilled with buttery shortbread.','Cream, lemon, sugar, shortbread','Milk, gluten','380 kcal','5 min','Vegetarian')]};
+ ['team','events','video','model3d'].forEach(x=>{if(c[x])c[x].on=false});
+ c.gallery=Object.assign(c.gallery||{},{on:false,images:[]});
+ c.reviews=Object.assign(c.reviews,{title:'Kind words',items:[{text:'The lamb chops were unreal, and the fondant was worth the wait.',author:'Sara M.'},{text:'Beautiful room, relaxed staff and seriously good pizza.',author:'Omar H.'},{text:'Our new favourite for birthdays. Book ahead at weekends.',author:'Priya N.'}]});
+ c.faq=Object.assign(c.faq,{items:[{q:'Do you cater for allergies?',a:'Yes. Every dish lists its allergens. Open it on the menu, or tell your server.'},{q:'Can I book a table?',a:'Yes, call us or message us on WhatsApp. Weekend tables fill up fast.'},{q:'Are there vegetarian options?',a:'Plenty. Look for the Vegetarian label inside each dish.'}]});
+ c.contact=Object.assign(c.contact,{title:'Reserve a table',phone:'+1 (555) 014-7722',email:'hello@saffronandsalt.example',hours:'Tue–Sun · 12:00 – 22:30'});c.location=Object.assign(c.location||{},{on:true,address:'8 Harbour Row, Old Town'});
+ c.theme=Object.assign(c.theme||{},{mode:'dark',darkBg:pl[1],cardDark:pl[2],lightBg:pl[3],cardLight:pl[4],accent:pl[5],card:pl[2]});
+ c._order=['hero','about','menu','reviews','faq','contact'];return c}
 
 /* ══════════════════════════════════════════════════════════════════
    GOOGLE MAPS → WEBSITE GENERATOR
